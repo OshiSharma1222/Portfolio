@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+/* ── Theme ── */
+@theme {
+  --color-bg: #0a0a0a;
+  --color-bg-secondary: #0f0f0f;
+  --color-bg-card: #141414;
+  --color-accent: #c9f31d;
+  --color-accent-hover: #d4f74a;
+  --color-text: #f0f0f0;
+  --color-text-muted: #6b6b6b;
+  --color-text-dim: #3a3a3a;
+  --color-border: #1a1a1a;
+  --color-border-light: #2a2a2a;
+  --font-display: "Syne", sans-serif;
+  --font-body: "Space Grotesk", sans-serif;
+}
+
+/* ── Reset ── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--color-bg);
+  color: var(--color-text);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (pointer: fine) {
+  html, a, button { cursor: none; }
+}
+
+::selection { background: var(--color-accent); color: var(--color-bg); }
+a { color: inherit; text-decoration: none; }
+
+/* ── Cursor ── */
+.custom-cursor {
+  width: 20px; height: 20px;
+  border: 1.5px solid var(--color-accent);
+  border-radius: 50%;
+  position: fixed; pointer-events: none; z-index: 9999;
+  transition: width 0.3s, height 0.3s, border-color 0.3s, background 0.3s, margin 0.3s;
+  transform: translate(-50%, -50%);
+  mix-blend-mode: difference;
+}
+.custom-cursor.hovering {
+  width: 60px; height: 60px;
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+.cursor-dot {
+  width: 5px; height: 5px;
+  background: var(--color-accent);
+  border-radius: 50%;
+  position: fixed; pointer-events: none; z-index: 10000;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.2s;
+}
+.cursor-dot.hovering { opacity: 0; }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--color-bg); }
+::-webkit-scrollbar-thumb { background: var(--color-border-light); border-radius: 2px; }
+
+/* ── Marquee ── */
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes marquee-reverse { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+.marquee-track { animation: marquee 40s linear infinite; display: flex; gap: 3rem; flex-shrink: 0; }
+.marquee-reverse { animation: marquee-reverse 35s linear infinite; }
+
+/* ── Horizontal scroll ── */
+.horizontal-scroll { display: flex; gap: 1.5rem; overflow-x: auto; scroll-snap-type: x mandatory; -ms-overflow-style: none; scrollbar-width: none; }
+.horizontal-scroll::-webkit-scrollbar { display: none; }
+.horizontal-scroll > * { scroll-snap-align: start; flex-shrink: 0; }
+
+/* ── Hero word reveal ── */
+.word-mask { overflow: hidden; display: inline-block; }
+.word-inner { display: inline-block; transform: translateY(110%); }
+
+/* ── Grain ── */
+.grain-overlay {
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 9998; opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 256px 256px;
+}
+
+/* ── Utility ── */
+.line-through-accent { position: relative; }
+.line-through-accent::after {
+  content: ''; position: absolute; bottom: 15%; left: 0; width: 100%; height: 3px;
+  background: var(--color-accent); transform: scaleX(0);
+  transform-origin: right; transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.line-through-accent:hover::after { transform: scaleX(1); transform-origin: left; }
+
+/* ── Video play button pulse ── */
+@keyframes pulse-ring {
+  0% { transform: translate(-50%,-50%) scale(1); opacity: 0.5; }
+  100% { transform: translate(-50%,-50%) scale(1.8); opacity: 0; }
+}
+.play-pulse {
+  position: absolute; top: 50%; left: 50%;
+  width: 100px; height: 100px;
+  border-radius: 50%; border: 1px solid var(--color-accent);
+  animation: pulse-ring 2s ease-out infinite;
+  pointer-events: none;
+}
+
+/* ── Section lines ── */
+.section-line {
+  width: 100%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-border-light) 20%, var(--color-border-light) 80%, transparent);
+}
