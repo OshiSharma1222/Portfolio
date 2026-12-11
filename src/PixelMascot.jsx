@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { CEL_COUNT, CEL_HEIGHT, CEL_WIDTH, FACE_COUNT, paintAtlas } from './pixelOshi.js'
 
 const remarks = {
   home: 'Hi, I’m pixel Oshi. I take the scenic route through the stack.',
@@ -9,109 +10,23 @@ const remarks = {
   contact: 'Just one more chapter. The pull request can wait.',
 }
 
-const assetBase = import.meta.env.BASE_URL
-const sprite = `${assetBase}pixel-oshi.svg`
-const stillSprite = `${assetBase}pixel-oshi-still.svg`
 const bubbleWidth = 184
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
 const blend = (from, to, amount) => from + (to - from) * amount
 
-const celSize = 24
-const ink = '#292743'
-const sweater = '#89b4fa'
-const knitShade = '#6377b9'
-const denim = '#576489'
-const denimShade = '#404863'
-const skin = '#f5e0dc'
-const poses = [
-  { backLeg: [[10, 12], [9, 17], [9, 21]], frontLeg: [[13, 12], [14, 17], [14, 21]], backArm: [[7, 4], [5, 8], [6, 12]], frontArm: [[16, 4], [18, 8], [17, 12]] },
-  { backLeg: [[11, 12], [17, 13], [17, 18]], frontLeg: [[12, 13], [19, 15], [20, 20]], backArm: [[7, 4], [5, 9], [8, 11]], frontArm: [[16, 4], [19, 9], [16, 11]], book: true },
-  { backLeg: [[10, 12], [7, 16], [4, 19]], frontLeg: [[13, 12], [17, 16], [20, 20]], backArm: [[7, 4], [10, 7], [13, 5]], frontArm: [[16, 4], [13, 8], [9, 8]] },
-  { backLeg: [[10, 12], [7, 16], [5, 18]], frontLeg: [[13, 12], [15, 17], [17, 21]], backArm: [[7, 4], [10, 8], [13, 6]], frontArm: [[16, 4], [14, 8], [12, 9]] },
-  { backLeg: [[10, 12], [11, 17], [8, 19]], frontLeg: [[13, 12], [13, 17], [12, 21]], backArm: [[7, 4], [8, 8], [10, 8]], frontArm: [[16, 4], [16, 8], [17, 7]] },
-  { backLeg: [[10, 12], [14, 16], [17, 20]], frontLeg: [[13, 12], [9, 16], [6, 18]], backArm: [[7, 4], [6, 8], [8, 9]], frontArm: [[16, 4], [18, 8], [21, 6]] },
-  { backLeg: [[10, 12], [13, 17], [15, 21]], frontLeg: [[13, 12], [10, 16], [8, 17]], backArm: [[7, 4], [6, 8], [9, 9]], frontArm: [[16, 4], [18, 8], [20, 6]] },
-  { backLeg: [[10, 12], [11, 17], [11, 21]], frontLeg: [[13, 12], [15, 16], [13, 19]], backArm: [[7, 4], [8, 8], [11, 8]], frontArm: [[16, 4], [17, 8], [17, 7]] },
-]
-
-function pixelLine(ctx, joints, width, color) {
-  ctx.fillStyle = color
-  for (let i = 1; i < joints.length; i += 1) {
-    const [x, y] = joints[i - 1]
-    const [nextX, nextY] = joints[i]
-    const steps = Math.max(Math.abs(nextX - x), Math.abs(nextY - y), 1)
-    for (let step = 0; step <= steps; step += 1) {
-      ctx.fillRect(Math.round(blend(x, nextX, step / steps)) - Math.floor(width / 2),
-        Math.round(blend(y, nextY, step / steps)) - Math.floor(width / 2), width, width)
-    }
-  }
-}
-
-function paintLimb(ctx, joints, color, leg) {
-  const [x, y] = joints.at(-1)
-  pixelLine(ctx, joints, 4, ink)
-  pixelLine(ctx, joints, 2, color)
-  ctx.fillStyle = ink
-  ctx.fillRect(x - 1, y, leg ? 5 : 4, leg ? 3 : 4)
-  ctx.fillStyle = leg ? '#d5d8f4' : skin
-  ctx.fillRect(x, y + 1, leg ? 3 : 2, leg ? 1 : 2)
-}
-
-function paintCel(ctx, pose) {
-  paintLimb(ctx, pose.backLeg, denimShade, true)
-  paintLimb(ctx, pose.frontLeg, denim, true)
-  paintLimb(ctx, pose.backArm, knitShade, false)
-  ctx.fillStyle = ink
-  ctx.fillRect(6, 1, 12, 10)
-  ctx.fillRect(7, 0, 10, 13)
-  ctx.fillStyle = knitShade
-  ctx.fillRect(7, 2, 10, 9)
-  ctx.fillRect(8, 11, 8, 1)
-  ctx.fillStyle = sweater
-  ctx.fillRect(8, 0, 8, 8)
-  ctx.fillRect(9, 8, 6, 2)
-  ctx.fillStyle = '#cdd6f4'
-  ctx.fillRect(10, 0, 4, 3)
-  ctx.fillStyle = '#b9d7ff'
-  ctx.fillRect(9, 4, 2, 2)
-  paintLimb(ctx, pose.frontArm, sweater, false)
-
-  if (pose.book) {
-    ctx.fillStyle = ink
-    ctx.fillRect(6, 7, 12, 7)
-    ctx.fillStyle = '#f8deba'
-    ctx.fillRect(7, 7, 4, 5)
-    ctx.fillRect(13, 7, 4, 5)
-    ctx.fillRect(11, 8, 2, 5)
-    ctx.fillStyle = '#b18da5'
-    ctx.fillRect(11, 8, 1, 5)
-    ctx.fillRect(8, 9, 2, 1)
-    ctx.fillRect(14, 9, 2, 1)
-    ctx.fillStyle = skin
-    ctx.fillRect(6, 10, 2, 2)
-    ctx.fillRect(16, 10, 2, 2)
-  }
-}
-
-function PixelFigure({ still = false }) {
+function PixelFigure() {
   const atlas = useRef(null)
   useEffect(() => {
     const ctx = atlas.current.getContext('2d')
-    if (!ctx) return
-    ctx.clearRect(0, 0, celSize * poses.length, celSize)
-    poses.forEach((pose, index) => {
-      ctx.save()
-      ctx.translate(index * celSize, 0)
-      paintCel(ctx, pose)
-      ctx.restore()
-    })
+    if (ctx) paintAtlas(ctx)
   }, [])
 
   return (
     <span className="mascot-figure" aria-hidden="true">
-      <img className="mascot-head" src={still ? stillSprite : sprite} alt="" width="176" height="170" />
       <span className="mascot-body">
-        <canvas className="mascot-cels" ref={atlas} width={celSize * poses.length} height={celSize} />
+        <span className="mascot-face">
+          <canvas className="mascot-cels" ref={atlas} width={CEL_WIDTH * CEL_COUNT} height={CEL_HEIGHT * FACE_COUNT} />
+        </span>
       </span>
     </span>
   )
@@ -274,7 +189,7 @@ export function PixelMascot({ resting }) {
 
   return (
     <>
-      <span className="mascot-static"><PixelFigure still /></span>
+      <span className="mascot-static"><PixelFigure /></span>
       <div className="mascot" ref={character} data-jump={reaction} hidden={resting}>
         {speech && <p className="mascot-speech" aria-hidden="true">{speech}</p>}
         <div className="mascot-scale">

@@ -110,14 +110,17 @@ p, h1, h2, h3, blockquote { margin: 0; }
 }
 .mascot-scale { position: absolute; width: 84px; transform: scale(var(--walk-size, 1)); transform-origin: top left; }
 .mascot button { display: block; pointer-events: auto; width: 84px; height: 114px; padding: 0; background: none; border: 0; border-radius: 7px; cursor: pointer; }
-.mascot-figure { display: block; position: relative; width: 84px; height: 114px; transform-origin: 44% 78%; filter: drop-shadow(0 3px 0 #0007); }
-.mascot-head { position: absolute; z-index: 1; top: 0; left: 8px; width: 72px; height: auto; clip-path: inset(0 0 16%); image-rendering: pixelated; }
-.mascot-body { position: absolute; top: 54px; left: 7px; width: 60px; height: 60px; overflow: hidden; }
-.mascot-cels { display: block; width: 480px; height: 60px; image-rendering: pixelated; }
+.mascot-figure { display: block; position: relative; width: 84px; height: 114px; filter: drop-shadow(0 3px 0 #0007); }
+.mascot-body { position: absolute; inset: 0; overflow: hidden; }
+.mascot-face { display: block; }
+/* The atlas is 8 poses wide and 3 faces tall, at 3 screen pixels per sprite pixel. */
+.mascot-cels { display: block; width: 672px; height: 342px; image-rendering: pixelated; }
+.mascot .mascot-face { animation: blink 4.6s steps(1) infinite; }
+.mascot[data-jump='true'] .mascot-face { animation: none; transform: translateY(-228px); }
 .mascot[data-running='true'] .mascot-figure { animation: scamper .26s steps(3) infinite; }
 .mascot[data-running='true'] .mascot-cels { animation: run-cels .52s steps(6, jump-none) infinite; }
 .mascot[data-running='true'][data-facing='left'] .mascot-body { scale: -1 1; }
-.mascot[data-reading='true'] .mascot-cels { transform: translateX(-60px); }
+.mascot[data-reading='true'] .mascot-cels { transform: translateX(-84px); }
 .mascot[data-reading='true'] .mascot-figure { animation: reading 3s ease-in-out infinite; }
 .mascot[data-jump='true'] button { animation: jump .65s cubic-bezier(.21,.62,.45,1); }
 .mascot-spark { position: absolute; top: -8px; right: -1px; color: var(--accent); font: 1.5rem var(--mono); opacity: 0; }
@@ -150,9 +153,10 @@ p, h1, h2, h3, blockquote { margin: 0; }
 .mascot[data-reading='true'] .mascot-speech { bottom: 15px; }
 .mascot[data-reading='true'] .mascot-speech::after { margin-left: 2px; }
 .mascot-static { display: none; }
-@keyframes scamper { 0%, 100% { transform: rotate(-3deg); } 50% { transform: translateY(-7px) rotate(5deg); } }
-@keyframes run-cels { from { transform: translateX(-120px); } to { transform: translateX(-420px); } }
-@keyframes reading { 50% { transform: rotate(-2deg); } }
+@keyframes scamper { 50% { transform: translateY(-3px); } }
+@keyframes run-cels { from { transform: translateX(-168px); } to { transform: translateX(-588px); } }
+@keyframes reading { 50% { transform: translateY(-1px); } }
+@keyframes blink { 93% { transform: translateY(-114px); } 96% { transform: none; } }
 @keyframes jump { 48% { transform: translateY(-44px); } }
 @keyframes spark { 30% { opacity: 1; transform: translate(8px, -8px) scale(1.15); } }
 @keyframes speech-in { from { opacity: 0; transform: translateY(4px); } }
