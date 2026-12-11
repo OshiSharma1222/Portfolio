@@ -1,14 +1,51 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { CEL_COUNT, CEL_HEIGHT, CEL_WIDTH, FACE_COUNT, paintAtlas } from './pixelOshi.js'
 
+// A few thoughts per section. She picks one at random and never says the same line twice in a row.
 const remarks = {
-  home: 'Hi, I’m pixel Oshi. I take the scenic route through the stack.',
-  work: 'Recovery Ledger rule: every retry has to earn its keep.',
-  experience: 'At Kortexity I train models to see, then build the APIs that put them to work.',
-  'open-source': 'A screen reader label can take one line and make all the difference.',
-  about: 'Five hackathon wins, and the best part is still building with a team.',
-  contact: 'Just one more chapter. The pull request can wait.',
+  home: [
+    'hi hi! I’m pixel Oshi ✦ 28×38 pixels of pure determination.',
+    'psst… the good stuff is below the fold. scroll, I’ll race you!',
+    'I run on chai, curiosity and exactly eight animation frames.',
+  ],
+  work: [
+    'Recovery Ledger: 36.9% more revenue, 30.5% fewer retries. every retry earns its keep.',
+    'Delphy talks back. politely. it asks “but why?” a lot. like me.',
+    'MuseMate works offline, because museum wifi is a myth (•‿•)',
+    'Wallup pins your to-dos to the desktop so they can’t hide in tab #47.',
+    'ten kinds of terrain, one U-Net. it knows mud when it sees it.',
+  ],
+  experience: [
+    'at Kortexity I teach models to see. DINOv3 is a very good student.',
+    'Baihub: checkout, React Native, real-time pings. full stack, full heart ♡',
+    'Alembic migrations: scary until they aren’t. then just mildly scary.',
+  ],
+  'open-source': [
+    'three merged PRs in Jitsi Meet! screen readers deserve nice labels too ♡',
+    'tiny PRs count. one label can make a whole app usable.',
+    'OpenStreetMap iD: saving multilingual place names, one keystroke at a time.',
+  ],
+  about: [
+    'five hackathon wins and one tiny 4am regret. worth it ★',
+    '9.3 CGPA, and I still count frames on my fingers.',
+    'SheFi Season 13 scholar ✦ yes, I’m bragging.',
+  ],
+  contact: [
+    'just one more chapter… then I’ll check my inbox. say hi!',
+    'that “Say hello” button? I’ll keep reading till you press it.',
+    'reading on the moon. surprisingly good reception up here.',
+  ],
+  poke: [
+    'hehe, that tickles!',
+    'boing! ✦',
+    'again? ok, one more jump.',
+    'you found the secret button (it’s me).',
+    'careful, I bounce back. literally.',
+  ],
 }
+
+// Long enough to read the line once it has finished typing.
+const readingTime = (text) => 1800 + text.length * 55
 
 const bubbleWidth = 184
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
@@ -29,6 +66,24 @@ function PixelFigure() {
         </span>
       </span>
     </span>
+  )
+}
+
+function TypedThought({ text }) {
+  const [typed, setTyped] = useState(0)
+  useEffect(() => {
+    if (typed >= text.length) return
+    const timer = window.setTimeout(() => setTyped(typed + 1), text[typed] === ' ' ? 12 : 28)
+    return () => window.clearTimeout(timer)
+  }, [typed, text])
+
+  // The untyped rest stays in the layout, invisible, so words never jump lines while typing.
+  return (
+    <>
+      {text.slice(0, typed)}
+      <span className="speech-caret" data-done={typed >= text.length} />
+      <span className="speech-rest">{text.slice(typed)}</span>
+    </>
   )
 }
 
@@ -93,7 +148,18 @@ export function PixelMascot({ resting }) {
   const character = useRef(null)
   const jump = useRef(null)
   const [reaction, setReaction] = useState(false)
-  const [speech, setSpeech] = useState('')
+  const [speech, setSpeech] = useState(null)
+  const lastLine = useRef('')
+  const dismiss = useRef(0)
+
+  const think = useCallback((lines) => {
+    const fresh = lines.filter((line) => line !== lastLine.current)
+    const text = fresh[Math.floor(Math.random() * fresh.length)] ?? lines[0]
+    lastLine.current = text
+    window.clearTimeout(dismiss.current)
+    setSpeech({ text, id: Date.now() })
+    dismiss.current = window.setTimeout(() => setSpeech(null), readingTime(text))
+  }, [])
 
   useEffect(() => {
     if (resting) return
@@ -110,7 +176,6 @@ export function PixelMascot({ resting }) {
     let position = target
     let raf = 0
     let idleTimer = 0
-    let dismissTimer = 0
     let lastTime = 0
     let needsMeasure = false
     let lastScroll = -Infinity
@@ -141,13 +206,10 @@ export function PixelMascot({ resting }) {
 
     function queueSpeech() {
       window.clearTimeout(idleTimer)
-      window.clearTimeout(dismissTimer)
-      setSpeech('')
+      window.clearTimeout(dismiss.current)
+      setSpeech(null)
       if (reduceMotion.matches) return
-      idleTimer = window.setTimeout(() => {
-        setSpeech(remarks[target.section])
-        dismissTimer = window.setTimeout(() => setSpeech(''), 6500)
-      }, 900)
+      idleTimer = window.setTimeout(() => think(remarks[target.section]), 900)
     }
 
     function schedule() {
@@ -175,23 +237,31 @@ export function PixelMascot({ resting }) {
       window.removeEventListener('resize', schedule)
       window.cancelAnimationFrame(raf)
       window.clearTimeout(idleTimer)
-      window.clearTimeout(dismissTimer)
+      window.clearTimeout(dismiss.current)
     }
-  }, [resting])
+  }, [resting, think])
 
-  useEffect(() => () => window.clearTimeout(jump.current), [])
+  useEffect(() => () => {
+    window.clearTimeout(jump.current)
+    window.clearTimeout(dismiss.current)
+  }, [])
 
   function greet() {
     setReaction(true)
     window.clearTimeout(jump.current)
     jump.current = window.setTimeout(() => setReaction(false), 680)
+    think(remarks.poke)
   }
 
   return (
     <>
       <span className="mascot-static"><PixelFigure /></span>
       <div className="mascot" ref={character} data-jump={reaction} hidden={resting}>
-        {speech && <p className="mascot-speech" aria-hidden="true">{speech}</p>}
+        {speech && (
+          <p className="mascot-speech" aria-hidden="true">
+            <span className="speech-box"><TypedThought key={speech.id} text={speech.text} /></span>
+          </p>
+        )}
         <div className="mascot-scale">
           <span className="mascot-spark" aria-hidden="true">✦</span>
           <button type="button" onClick={greet} aria-label="Make pixel Oshi jump" title="Make pixel Oshi jump">
