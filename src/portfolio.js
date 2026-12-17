@@ -9,30 +9,30 @@ export const socials = [
 
 export const projects = [
   {
-    name: 'Recovery Ledger', repo: 'Recovery-ledger', kind: 'Payment recovery engine', glyph: '₹',
+    name: 'Recovery Ledger', repo: 'Recovery-ledger', kind: 'Payment recovery engine', glyph: '₹', accent: 'mint',
     summary: 'A decision engine for failed recurring payments and chargebacks. It classifies why a payment failed and decides which cases are worth retrying.',
     detail: 'In a seeded simulation, the policy recovered 36.9% more revenue with 30.5% fewer retries than a fixed day 1/3/5 schedule.',
-    stack: 'TypeScript / Next.js / SQLite',
+    stack: ['TypeScript', 'Next.js', 'SQLite'],
   },
   {
-    name: 'Delphy', repo: 'Delphy', kind: 'Real-time voice agent', glyph: '≋',
+    name: 'Delphy', repo: 'Delphy', kind: 'Real-time voice agent', glyph: '≋', accent: 'lavender',
     summary: 'A voice conversation that challenges what you believe by asking follow-up questions in real time.',
-    stack: 'Next.js / Agora / Deepgram / MiniMax',
+    stack: ['Next.js', 'Agora', 'Deepgram', 'MiniMax'],
   },
   {
-    name: 'MuseMate', repo: 'MuseMate', kind: 'Offline museum guide', glyph: '◈',
+    name: 'MuseMate', repo: 'MuseMate', kind: 'Offline museum guide', glyph: '◈', accent: 'amber',
     summary: 'An offline museum guide prototype built around NFC taps and multilingual audio, with a local server for narration and questions.',
-    stack: 'FastAPI / SQLite / React',
+    stack: ['FastAPI', 'SQLite', 'React'],
   },
   {
-    name: 'Offroad Terrain Segmentation', repo: 'Semantic_Segmentation', kind: 'Computer vision', glyph: '▧',
+    name: 'Offroad Terrain Segmentation', repo: 'Semantic_Segmentation', kind: 'Computer vision', glyph: '▧', accent: 'blue',
     summary: 'A U-Net trained to distinguish ten types of off-road terrain, using weighted losses and augmentation to address class imbalance.',
-    stack: 'Python / PyTorch / U-Net',
+    stack: ['Python', 'PyTorch', 'U-Net'],
   },
   {
-    name: 'Wallup', repo: 'Wallup', kind: 'Desktop to-do list', glyph: '▤',
+    name: 'Wallup', repo: 'Wallup', kind: 'Desktop to-do list', glyph: '▤', accent: 'rose',
     summary: 'A to-do list that lives right on the Windows desktop. Tasks are small glass chips you can move, check off, or set an alarm on.',
-    stack: 'C# / .NET / WPF',
+    stack: ['C#', '.NET', 'WPF'],
   },
 ]
 

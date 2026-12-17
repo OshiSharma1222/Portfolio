@@ -6,6 +6,11 @@ const artWidth = 280
 const artHeight = 66
 const moon = { x: 161, y: 28, radius: 17 }
 const blues = ['#181b37', '#252852', '#41427e', '#6352a4', '#a48cda', '#dec9fe']
+const navigation = [
+  { id: 'work', label: 'Work' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'open-source', label: 'Open source' },
+]
 
 function noise(x, y) {
   const sample = Math.sin(x * 127.1 + y * 311.7) * 43758.5453
@@ -64,9 +69,51 @@ function SectionTitle({ children, href, link }) {
   )
 }
 
+function MainNavigation() {
+  const [active, setActive] = useState('')
+
+  useEffect(() => {
+    const sections = navigation.map(({ id }) => document.getElementById(id))
+    let frame = 0
+
+    function update() {
+      frame = 0
+      const current = sections.find(section => {
+        const { top, bottom } = section.getBoundingClientRect()
+        return top <= 96 && bottom > 96
+      })
+      setActive(current?.id ?? '')
+    }
+
+    function schedule() {
+      if (!frame) frame = window.requestAnimationFrame(update)
+    }
+
+    update()
+    const layout = new ResizeObserver(schedule)
+    sections.forEach(section => layout.observe(section))
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    return () => {
+      layout.disconnect()
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      window.cancelAnimationFrame(frame)
+    }
+  }, [])
+
+  return (
+    <nav aria-label="Main navigation">
+      {navigation.map(({ id, label }) => (
+        <a key={id} href={`#${id}`} aria-current={active === id ? 'location' : undefined}>{label}</a>
+      ))}
+    </nav>
+  )
+}
+
 function Project({ project }) {
   return (
-    <details className="project">
+    <details className="project" data-accent={project.accent}>
       <summary>
         <span className="project-glyph" aria-hidden="true">{project.glyph}</span>
         <span className="project-row-title">{project.name}</span>
@@ -77,8 +124,10 @@ function Project({ project }) {
         <p>{project.summary}</p>
         {project.detail && <p>{project.detail}</p>}
         <div className="project-meta">
-          <span className="mono">{project.stack}</span>
-          <a className="text-link" href={`${github}/${project.repo}`}>View source</a>
+          <ul className="project-stack mono" aria-label="Tech stack">
+            {project.stack.map(technology => <li key={technology}>{technology}</li>)}
+          </ul>
+          <a className="text-link" href={`${github}/${project.repo}`} aria-label={`View ${project.name} source on GitHub`}>View source</a>
         </div>
       </div>
     </details>
@@ -93,7 +142,7 @@ function Footer({ resting, onToggleMascot }) {
         <cite className="mono">Oshi Sharma · <a href={github}>How I work</a></cite>
         <div className="footer-contact">
           <div><h2>Let’s talk</h2><p>Open to engineering internships and open source collaborations.</p></div>
-          <a className="pill" href={`mailto:${email}`}>Say hello</a>
+          <a className="pill pill-accent" href={`mailto:${email}`}>Say hello</a>
         </div>
         <nav aria-label="Social links" className="footer-links">
           {socials.map(([label, url]) => <a key={label} href={url}>{label}</a>)}
@@ -102,7 +151,7 @@ function Footer({ resting, onToggleMascot }) {
       <div className="footer-night"><PixelSky footer /></div>
       <div className="footer-bottom mono">
         <span>© {new Date().getFullYear()} Oshi Sharma</span>
-        <button type="button" onClick={onToggleMascot}>{resting ? 'Show pixel Oshi' : 'Hide pixel Oshi'}</button>
+        <button type="button" onClick={onToggleMascot} aria-controls="pixel-oshi">{resting ? 'Show pixel Oshi' : 'Hide pixel Oshi'}</button>
         <a href="#home">Back to top</a>
       </div>
     </footer>
@@ -117,21 +166,23 @@ export default function App() {
       <div className="shell">
         <header className="header">
           <a href="#home" className="wordmark" aria-label="Oshi Sharma, home">os<span>.</span></a>
-          <nav aria-label="Main navigation">
-            <a href="#work">Work</a>
-            <a href="#experience">Experience</a>
-            <a href="#open-source">Open source</a>
-          </nav>
-          <a className="pill header-github" href={github}>GitHub</a>
+          <MainNavigation />
+          <a className="pill header-github" href={github} aria-label="Oshi Sharma on GitHub">
+            <span className="github-long">GitHub</span><span className="github-short" aria-hidden="true">GH</span>
+          </a>
         </header>
 
-        <main id="main">
+        <main id="main" tabIndex={-1}>
           <section className="hero" aria-labelledby="intro-title">
             <PixelSky />
             <div className="hero-copy">
-              <div className="identity"><span>Oshi Sharma</span><span className="location mono">New Delhi, India</span></div>
-              <h1 id="intro-title">Software engineer &amp; open source contributor.</h1>
-              <p>I work on Python backends and computer vision at Kortexity. Outside work, I build tools for things like payment recovery and offline museum guides.</p>
+              <div className="identity"><h1 id="intro-title">Oshi Sharma</h1><span className="location mono">New Delhi, India</span></div>
+              <p className="hero-role">Software engineer &amp; open source contributor</p>
+              <p className="hero-description">I build Python backends and train vision models at Kortexity. On the side, I build small tools for everything from failed payments to offline museum tours.</p>
+              <div className="hero-actions">
+                <a className="pill pill-accent" href="#work">Explore projects</a>
+                <a className="pill" href="#contact">Get in touch</a>
+              </div>
             </div>
           </section>
 
@@ -161,7 +212,7 @@ export default function App() {
                   <h3>{entry.name}</h3>
                   <p>{entry.detail}</p>
                   <div className="pulls" aria-label={`${entry.name} pull requests`}>
-                    {entry.pulls.map(pull => <a className="mono" key={pull} href={`https://github.com/${entry.repo}/pull/${pull}`}>#{pull}</a>)}
+                    {entry.pulls.map(pull => <a className="mono" key={pull} href={`https://github.com/${entry.repo}/pull/${pull}`} aria-label={`${entry.name} pull request ${pull}`}>#{pull}</a>)}
                   </div>
                 </article>
               ))}

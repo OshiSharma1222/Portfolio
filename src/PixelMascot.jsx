@@ -256,7 +256,7 @@ export function PixelMascot({ resting }) {
   return (
     <>
       <span className="mascot-static"><PixelFigure /></span>
-      <div className="mascot" ref={character} data-jump={reaction} hidden={resting}>
+      <div className="mascot" id="pixel-oshi" ref={character} data-jump={reaction} hidden={resting}>
         {speech && (
           <p className="mascot-speech" aria-hidden="true">
             <span className="speech-box"><TypedThought key={speech.id} text={speech.text} /></span>
